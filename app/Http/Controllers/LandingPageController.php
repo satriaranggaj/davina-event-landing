@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BusinessInfo;
 use App\Models\Category;
-use App\Models\Product;
-use App\Models\Testimonial;
 use App\Models\Faq;
 use App\Models\Gallery;
+use App\Models\Product;
 use App\Models\Service;
-use App\Models\BusinessInfo;
+use App\Models\Testimonial;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,11 +19,11 @@ class LandingPageController extends Controller
         $categories = Category::where('active', true)
             ->orderBy('sort_order')
             ->with(['products' => function ($query) {
-                $query->where('active', true)->orderBy('sort_order');
+                $query->with('variants')->where('active', true)->orderBy('sort_order');
             }])
             ->get();
 
-        $featuredProducts = Product::where('active', true)
+        $featuredProducts = Product::with('variants')->where('active', true)
             ->orderBy('sort_order')
             ->take(12)
             ->get();
@@ -45,7 +45,7 @@ class LandingPageController extends Controller
             ->get();
 
         // Get business info from database or use defaults
-        $businessInfo = BusinessInfo::first() ?? new BusinessInfo();
+        $businessInfo = BusinessInfo::first() ?? new BusinessInfo;
 
         return Inertia::render('LandingPage', [
             'categories' => $categories,

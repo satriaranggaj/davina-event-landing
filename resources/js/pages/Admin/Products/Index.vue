@@ -39,9 +39,9 @@
             <td class="px-6 py-4 text-sm text-gray-900 font-medium">{{ product.name }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">{{ product.category?.name }}</td>
             <td class="px-6 py-4 text-sm text-gray-600">
-              Rp {{ formatPrice(product.price_per_unit) }} / {{ product.price_unit }}
+              {{ productPriceLabel(product, true) }} / {{ product.price_unit }}
             </td>
-            <td class="px-6 py-4 text-sm text-gray-600">{{ product.stock }} unit</td>
+            <td class="px-6 py-4 text-sm text-gray-600">{{ productStock(product) }} unit</td>
             <td class="px-6 py-4 text-sm">
               <Link
                 :href="`/admin/products/${product.id}/edit`"
@@ -71,7 +71,8 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { formatPrice } from '@/lib/formatters';
+import { productPriceLabel, productStock } from '@/lib/productPricing';
+import type { ProductVariant } from '@/types/product';
 
 defineOptions({
     layout: AdminLayout,
@@ -83,9 +84,10 @@ interface Category {
 }
 
 interface Product {
+  variants: ProductVariant[];
   id: number;
   name: string;
-  price_per_unit: number;
+  price_per_unit: number | string;
   price_unit: string;
   stock: number;
   image?: string;

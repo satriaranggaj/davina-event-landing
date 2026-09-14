@@ -185,10 +185,10 @@
                   </p>
                   <div class="flex items-center gap-3">
                     <span class="text-white font-bold">
-                      Rp {{ formatPrice(featuredProducts[currentProductSlideIndex]?.price_per_unit) }}
+                      {{ productPriceLabel(featuredProducts[currentProductSlideIndex]) }}
                     </span>
                     <button
-                      @click="selectedProduct = featuredProducts[currentProductSlideIndex]; showProductDetail = true"
+                      @click="openProduct(featuredProducts[currentProductSlideIndex])"
                       class="bg-white text-black px-4 py-1 rounded text-sm font-semibold hover:bg-gray-200 transition"
                     >
                       Lihat Detail
@@ -309,7 +309,7 @@
           >
             <div
               class="relative h-48 bg-gray-200 flex items-center justify-center overflow-hidden"
-              @click="selectedProduct = product; showProductDetail = true"
+              @click="openProduct(product)"
             >
               <img v-if="product.image" :src="product.image" :alt="product.name" class="w-full h-full object-cover" />
               <Image v-else :size="80" class="text-gray-400" />
@@ -322,19 +322,20 @@
               <p class="mb-4 text-sm text-gray-600">{{ product.description }}</p>
               <div class="mb-4 flex items-center justify-between">
                 <span class="text-lg font-bold text-black">
-                  Rp {{ formatPrice(product.price_per_unit) }} / {{ product.price_unit }}
+                  {{ productPriceLabel(product) }} / {{ product.price_unit }}
                 </span>
               </div>
               <div class="flex gap-2">
                 <button
-                  @click="addToCart(product, product.minimum_order)"
+                  @click="product.variants?.length ? openProduct(product) : addToCart(product, product.minimum_order)"
+                  :disabled="!product.variants?.length && product.stock < product.minimum_order"
                   class="flex-1 rounded bg-black px-3 py-2 text-sm text-white hover:bg-gray-800 font-semibold transition flex items-center justify-center gap-1"
                 >
                   <ShoppingCart :size="16" />
                   Keranjang
                 </button>
                 <button
-                  @click="selectedProduct = product; showProductDetail = true"
+                  @click="openProduct(product)"
                   class="rounded bg-gray-200 px-3 py-2 text-sm text-black hover:bg-gray-300 transition"
                 >
                   <Eye :size="16" />
@@ -760,9 +761,11 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
       @click.self="showProductDetail = false"
     >
-      <div class="w-full max-w-2xl rounded-lg bg-white p-8 max-h-96 overflow-y-auto">
+      <div class="w-full rounded-xl bg-white p-5 sm:p-6 max-h-[90dvh] overflow-y-auto"
+        :class="selectedProduct.variants?.length ? 'max-w-xl' : 'max-w-2xl'"
+        role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
         <div class="mb-6 flex justify-between items-start">
-          <h2 class="text-3xl font-bold text-gray-900">{{ selectedProduct.name }}</h2>
+          <h2 id="product-modal-title" class="text-2xl font-bold text-gray-900">{{ selectedProduct.name }}</h2>
           <button
             @click="showProductDetail = false"
             class="text-gray-500 hover:text-gray-700"
@@ -771,7 +774,15 @@
           </button>
         </div>
 
-        <div class="mb-6 grid grid-cols-2 gap-6">
+        <div v-if="selectedProduct.variants?.length" class="space-y-5">
+          <div class="h-48 overflow-hidden rounded-lg bg-gray-100 flex items-center justify-center sm:h-56">
+            <img v-if="selectedProduct.image" :src="selectedProduct.image" :alt="selectedProduct.name" class="h-full w-full object-cover" />
+            <Image v-else :size="80" class="text-gray-400" />
+          </div>
+          <p class="text-sm text-gray-600">{{ selectedProduct.description }}</p>
+          <ProductVariantOrderForm :key="selectedProduct.id" :product="selectedProduct" :specifications="selectedProduct.specifications" />
+        </div>
+        <div v-else class="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div class="h-48 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
             <img v-if="selectedProduct.image" :src="selectedProduct.image" :alt="selectedProduct.name" class="w-full h-full object-cover" />
             <Image v-else :size="80" class="text-gray-400" />
@@ -801,11 +812,12 @@
             </div>
 
             <div class="mb-4 text-2xl font-bold text-black">
-              Rp {{ formatPrice(selectedProduct.price_per_unit) }} / {{ selectedProduct.price_unit }}
+              {{ productPriceLabel(selectedProduct) }} / {{ selectedProduct.price_unit }}
             </div>
 
             <button
-              @click="addToCart(selectedProduct, selectedProduct.minimum_order); showProductDetail = false"
+              @click="addSelectedProduct"
+              :disabled="!canAddSelected"
               class="w-full rounded-lg bg-black px-6 py-3 font-semibold text-white hover:bg-gray-800 transition flex items-center justify-center gap-2"
             >
               <ShoppingCart :size="20" />
@@ -859,7 +871,7 @@
         <div v-else class="space-y-4 mb-6">
           <div
             v-for="item in cartItems"
-            :key="item.id"
+            :key="`${item.id}-${item.variant_id ?? 'base'}`"
             class="border border-gray-200 rounded-lg p-4"
           >
             <div class="flex justify-between items-start mb-3">
@@ -868,7 +880,7 @@
                 <p class="text-sm text-gray-600">Rp {{ formatPrice(item.price_per_unit) }} / {{ item.price_unit }}</p>
               </div>
               <button
-                @click="removeFromCart(item.id)"
+                @click="removeFromCart(item.id, item.variant_id)"
                 class="text-red-600 hover:text-red-700"
               >
                 <Trash2 :size="18" />
@@ -878,14 +890,14 @@
             <div class="flex items-center gap-3 justify-between">
               <div class="flex items-center border border-gray-300 rounded-lg">
                 <button
-                  @click="updateQuantity(item.id, item.quantity - 1)"
+                  @click="updateQuantity(item.id, item.quantity - 1, item.variant_id)"
                   class="px-3 py-1 text-gray-600 hover:bg-gray-100"
                 >
                   <Minus :size="16" />
                 </button>
                 <span class="px-4 py-1 font-semibold text-gray-900">{{ item.quantity }}</span>
                 <button
-                  @click="updateQuantity(item.id, item.quantity + 1)"
+                  @click="updateQuantity(item.id, item.quantity + 1, item.variant_id)"
                   class="px-3 py-1 text-gray-600 hover:bg-gray-100"
                 >
                   <Plus :size="16" />
@@ -1039,7 +1051,7 @@
           <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
             <h3 class="text-lg font-semibold text-gray-900 mb-3">Ringkasan Pesanan</h3>
             <div class="space-y-2 mb-3 pb-3 border-b border-gray-200 max-h-32 overflow-y-auto">
-              <div v-for="item in cartItems" :key="item.id" class="flex justify-between text-sm">
+              <div v-for="item in cartItems" :key="`${item.id}-${item.variant_id ?? 'base'}`" class="flex justify-between text-sm">
                 <span class="text-gray-700">{{ item.name }} ({{ item.quantity }} {{ item.price_unit }})</span>
                 <span class="font-semibold text-gray-900">Rp {{ formatPrice(item.price_per_unit * item.quantity) }}</span>
               </div>
@@ -1098,6 +1110,9 @@ export default {
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue';
+import { productPriceLabel } from '@/lib/productPricing';
+import type { ProductVariant } from '@/types/product';
+import ProductVariantOrderForm from '@/components/ProductVariantOrderForm.vue';
 import { useCart } from '@/composables/useCart';
 import { formatPrice } from '@/lib/formatters';
 import {
@@ -1132,10 +1147,11 @@ interface Category {
 }
 
 interface Product {
+  variants: ProductVariant[];
   id: number;
   name: string;
   description: string;
-  price_per_unit: number;
+  price_per_unit: number | string;
   price_unit: string;
   minimum_order: number;
   specifications: string;
@@ -1204,6 +1220,22 @@ const mobileMenuOpen = ref(false);
 const selectedCategory = ref<number | null>(null);
 const selectedProduct = ref<Product | null>(null);
 const showProductDetail = ref(false);
+const canAddSelected = computed(() => {
+  const product = selectedProduct.value;
+  if (!product) return false;
+  const stock = product.stock;
+  const quantity = cartItems.value.find(item => item.id === product.id && item.variant_id === undefined)?.quantity ?? 0;
+  return stock >= quantity + product.minimum_order;
+});
+function openProduct(product: Product) {
+  selectedProduct.value = product;
+  showProductDetail.value = true;
+}
+function addSelectedProduct() {
+  if (selectedProduct.value && canAddSelected.value && addToCart(selectedProduct.value, selectedProduct.value.minimum_order)) {
+    showProductDetail.value = false;
+  }
+}
 const openFaqIdx = ref(-1);
 const activeSection = ref('hero');
 const showCart = ref(false);

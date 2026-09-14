@@ -5,6 +5,7 @@
     </div>
 
     <form @submit.prevent="submitForm" class="max-w-2xl bg-white rounded-lg shadow p-6">
+      <fieldset :disabled="form.processing" class="disabled:opacity-60">
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-900 mb-2">Kategori</label>
         <select
@@ -16,7 +17,7 @@
             {{ cat.name }}
           </option>
         </select>
-        <div v-if="errors.category_id" class="text-red-600 text-sm mt-1">{{ errors.category_id }}</div>
+        <div v-if="form.errors.category_id" class="text-red-600 text-sm mt-1">{{ form.errors.category_id }}</div>
       </div>
 
       <div class="mb-6">
@@ -38,7 +39,7 @@
             ✕
           </button>
         </div>
-        <div v-if="errors.image" class="text-red-600 text-sm mt-1">{{ errors.image }}</div>
+        <div v-if="form.errors.image" class="text-red-600 text-sm mt-1">{{ form.errors.image }}</div>
       </div>
 
       <div class="mb-6">
@@ -50,7 +51,7 @@
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900"
           placeholder="Masukkan nama produk"
         />
-        <div v-if="errors.name" class="text-red-600 text-sm mt-1">{{ errors.name }}</div>
+        <div v-if="form.errors.name" class="text-red-600 text-sm mt-1">{{ form.errors.name }}</div>
       </div>
 
       <div class="mb-6">
@@ -62,6 +63,7 @@
           placeholder="nama-produk"
         />
         <p v-if="form.name" class="text-gray-500 text-xs mt-1">Auto-generate dari nama (bisa diedit)</p>
+        <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
       </div>
 
       <div class="mb-6">
@@ -72,6 +74,7 @@
           rows="4"
           placeholder="Masukkan deskripsi produk"
         ></textarea>
+        <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
       </div>
 
       <div class="grid grid-cols-2 gap-6 mb-6">
@@ -80,10 +83,11 @@
           <input
             v-model.number="form.price_per_unit"
             type="number"
+            step="any"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900"
             placeholder="0"
           />
-          <div v-if="errors.price_per_unit" class="text-red-600 text-sm mt-1">{{ errors.price_per_unit }}</div>
+          <div v-if="form.errors.price_per_unit" class="text-red-600 text-sm mt-1">{{ form.errors.price_per_unit }}</div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-900 mb-2">Satuan</label>
@@ -93,7 +97,7 @@
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900"
             placeholder="hari, pcs, etc."
           />
-          <div v-if="errors.price_unit" class="text-red-600 text-sm mt-1">{{ errors.price_unit }}</div>
+          <div v-if="form.errors.price_unit" class="text-red-600 text-sm mt-1">{{ form.errors.price_unit }}</div>
         </div>
       </div>
 
@@ -106,7 +110,7 @@
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900"
             placeholder="1"
           />
-          <div v-if="errors.minimum_order" class="text-red-600 text-sm mt-1">{{ errors.minimum_order }}</div>
+          <div v-if="form.errors.minimum_order" class="text-red-600 text-sm mt-1">{{ form.errors.minimum_order }}</div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-900 mb-2">Stok</label>
@@ -116,7 +120,7 @@
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900"
             placeholder="0"
           />
-          <div v-if="errors.stock" class="text-red-600 text-sm mt-1">{{ errors.stock }}</div>
+          <div v-if="form.errors.stock" class="text-red-600 text-sm mt-1">{{ form.errors.stock }}</div>
         </div>
       </div>
 
@@ -128,10 +132,14 @@
           rows="3"
           placeholder="Masukkan spesifikasi produk"
         ></textarea>
+        <div v-if="form.errors.specifications" class="mt-1 text-sm text-red-600">{{ form.errors.specifications }}</div>
       </div>
+
+      <ProductVariantsEditor v-model="form.variants" :errors="form.errors" :processing="form.processing" />
 
       <div class="flex gap-3">
         <button
+          :disabled="form.processing"
           type="submit"
           class="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition font-medium"
         >
@@ -144,14 +152,17 @@
           Batal
         </Link>
       </div>
+      </fieldset>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import ProductVariantsEditor from '@/components/ProductVariantsEditor.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { Variant } from '@/types/product';
 
 defineOptions({
     layout: AdminLayout,
@@ -168,7 +179,7 @@ interface Props {
 
 defineProps<Props>();
 
-const form = reactive({
+const form = useForm({
   name: '',
   slug: '',
   description: '',
@@ -179,10 +190,11 @@ const form = reactive({
   specifications: '',
   stock: 0,
   image: null as File | null,
+  variants: [] as Variant[],
 });
 
 const imagePreview = ref<string>('');
-const errors = ref<Record<string, string>>({});
+
 
 // Generate slug from name with duplicate checking
 const generateSlug = async (name: string) => {
@@ -226,7 +238,8 @@ const handleImageChange = (event: Event) => {
   if (file) {
     // Check file size (2MB)
     if (file.size > 2 * 1024 * 1024) {
-      errors.value.image = 'Ukuran file tidak boleh lebih dari 2MB';
+      form.errors.image = 'Ukuran file tidak boleh lebih dari 2MB';
+
       return;
     }
 
@@ -245,25 +258,6 @@ const clearImage = () => {
 };
 
 const submitForm = () => {
-  const formData = new FormData();
-  formData.append('name', form.name);
-  formData.append('slug', form.slug);
-  formData.append('description', form.description);
-  formData.append('price_per_unit', String(form.price_per_unit));
-  formData.append('price_unit', form.price_unit);
-  formData.append('minimum_order', String(form.minimum_order));
-  formData.append('category_id', String(form.category_id));
-  formData.append('specifications', form.specifications);
-  formData.append('stock', String(form.stock));
-  
-  if (form.image) {
-    formData.append('image', form.image);
-  }
-
-  router.post('/admin/products', formData, {
-    onError: (err) => {
-      errors.value = err;
-    },
-  });
+  form.post('/admin/products', { forceFormData: true, preserveScroll: true });
 };
 </script>

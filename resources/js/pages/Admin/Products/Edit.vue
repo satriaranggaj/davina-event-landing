@@ -5,6 +5,7 @@
     </div>
 
     <form @submit.prevent="submitForm" class="max-w-2xl bg-white rounded-lg shadow p-6">
+      <fieldset :disabled="form.processing" class="disabled:opacity-60">
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-900 mb-2">Kategori</label>
         <select
@@ -63,6 +64,7 @@
           placeholder="nama-produk"
         />
         <p v-if="form.name" class="text-gray-500 text-xs mt-1">Auto-generate dari nama (bisa diedit)</p>
+        <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
       </div>
 
       <div class="mb-6">
@@ -73,6 +75,7 @@
           rows="4"
           placeholder="Masukkan deskripsi produk"
         ></textarea>
+        <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
       </div>
 
       <div class="grid grid-cols-2 gap-6 mb-6">
@@ -81,6 +84,7 @@
           <input
             v-model.number="form.price_per_unit"
             type="number"
+            step="any"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900"
             placeholder="0"
           />
@@ -129,10 +133,14 @@
           rows="3"
           placeholder="Masukkan spesifikasi produk"
         ></textarea>
+        <div v-if="form.errors.specifications" class="mt-1 text-sm text-red-600">{{ form.errors.specifications }}</div>
       </div>
+
+      <ProductVariantsEditor v-model="form.variants" :errors="form.errors" :processing="form.processing" />
 
       <div class="flex gap-3">
         <button
+          :disabled="form.processing"
           type="submit"
           class="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition font-medium"
         >
@@ -145,14 +153,17 @@
           Batal
         </Link>
       </div>
+      </fieldset>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import ProductVariantsEditor from '@/components/ProductVariantsEditor.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { Variant, ProductVariant } from '@/types/product';
 
 defineOptions({
     layout: AdminLayout,
@@ -164,11 +175,12 @@ interface Category {
 }
 
 interface Product {
+  variants: ProductVariant[];
   id: number;
   name: string;
   slug: string;
   description?: string;
-  price_per_unit: number;
+  price_per_unit: number | string;
   price_unit: string;
   minimum_order: number;
   category_id: number;
@@ -177,7 +189,8 @@ interface Product {
   image?: string;
 }
 
-interface FormData {
+interface ProductForm {
+  variants: Variant[];
   name: string;
   slug: string;
   description: string;
@@ -200,17 +213,18 @@ const props = defineProps<Props>();
 const currentImage = ref(props.product.image || '');
 const imagePreview = ref<string>('');
 
-const form = useForm<FormData>({
+const form = useForm<ProductForm>({
   name: props.product.name,
   slug: props.product.slug,
   description: props.product.description || '',
-  price_per_unit: props.product.price_per_unit,
+  price_per_unit: Number(props.product.price_per_unit),
   price_unit: props.product.price_unit,
   minimum_order: props.product.minimum_order,
   category_id: props.product.category_id,
   specifications: props.product.specifications || '',
   stock: props.product.stock,
   image: null,
+  variants: (props.product.variants ?? []).map(v => ({ name: v.name, price: Number(v.price), stock: v.stock, active: v.active ?? true })),
 });
 
 // Generate slug from name with duplicate checking (excluding current product)
@@ -256,6 +270,7 @@ const handleImageChange = (event: Event) => {
     // Check file size (2MB)
     if (file.size > 2 * 1024 * 1024) {
       form.setError('image', 'Ukuran file tidak boleh lebih dari 2MB');
+
       return;
     }
 
@@ -274,10 +289,9 @@ const clearImage = () => {
 };
 
 const submitForm = () => {
-  form.put(`/admin/products/${props.product.id}`, {
-    onError: () => {
-      // Errors are automatically handled by useForm
-    },
+  form.transform(data => ({ ...data, variants: data.variants.length ? data.variants : null, _method: 'PUT' })).post(`/admin/products/${props.product.id}`, {
+    forceFormData: true,
+    preserveScroll: true,
   });
 };
 </script>
