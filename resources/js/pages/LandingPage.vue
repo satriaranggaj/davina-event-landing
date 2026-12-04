@@ -30,7 +30,7 @@
                             {{ businessName }}
                         </span>
                         <span
-                            class="max-w-[200px] truncate text-[10px] text-slate-500 sm:text-xs"
+                            class="max-w-[200px] text-[10px] leading-tight break-words text-slate-500 sm:max-w-[260px] sm:text-xs lg:max-w-[320px]"
                         >
                             {{ businessService || 'Sewa Perlengkapan Event' }}
                         </span>

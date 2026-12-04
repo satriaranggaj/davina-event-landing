@@ -60,7 +60,7 @@ const isMoreActive = computed(() =>
             >
                 <Link
                     href="/"
-                    class="flex min-w-0 shrink-0 items-center gap-2.5 text-slate-900"
+                    class="flex min-w-0 flex-1 items-center gap-2.5 text-slate-900"
                 >
                     <img
                         src="/favicon_io/apple-touch-icon.png"
@@ -74,7 +74,7 @@ const isMoreActive = computed(() =>
                             {{ businessName }}
                         </span>
                         <span
-                            class="max-w-[200px] truncate text-[10px] text-slate-500 sm:text-xs"
+                            class="max-w-[200px] break-words text-[10px] leading-tight text-slate-500 sm:max-w-[260px] sm:text-xs lg:max-w-[320px]"
                         >
                             {{ businessService || 'Sewa Perlengkapan Event' }}
                         </span>
