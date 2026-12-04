@@ -1,507 +1,17 @@
 <template>
+    <PublicSiteLayout
+        :business-name="businessName"
+        :business-service="businessService"
+        :whatsapp-number="whatsappNumber"
+        :active-section="activeSection"
+        :hide-footer="true"
+    >
     <div
         ref="landingRootElement"
         class="landing-page min-h-screen"
         data-landing-root
     >
         <Head :title="head?.title" />
-        <!-- Navigation -->
-        <header
-            class="fixed top-0 left-0 z-50 h-20 w-full border-b border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-xl"
-        >
-            <div
-                class="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:gap-8 sm:px-8 lg:px-12"
-            >
-                <button
-                    type="button"
-                    class="flex min-w-0 shrink cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 sm:shrink-0 sm:gap-3"
-                    @click="scrollToTop"
-                    aria-label="Kembali ke Beranda"
-                >
-                    <img
-                        src="/favicon_io/apple-touch-icon.png"
-                        alt=""
-                        class="h-10 w-10 shrink-0 rounded-full object-cover"
-                    />
-                    <span class="flex min-w-0 flex-col">
-                        <span
-                            class="truncate text-sm font-bold tracking-tight whitespace-nowrap text-slate-900 sm:text-base"
-                        >
-                            {{ businessName }}
-                        </span>
-                        <span
-                            class="max-w-[200px] text-[10px] leading-tight break-words text-slate-500 sm:max-w-[260px] sm:text-xs lg:max-w-[320px]"
-                        >
-                            {{ businessService || 'Sewa Perlengkapan Event' }}
-                        </span>
-                    </span>
-                </button>
-
-                <nav
-                    aria-label="Menu utama"
-                    class="hidden items-center gap-6 lg:flex"
-                >
-                    <button
-                        type="button"
-                        class="shrink-0 cursor-pointer text-sm font-medium whitespace-nowrap transition-colors"
-                        :class="
-                            activeSection === 'hero'
-                                ? 'text-blue-700 underline underline-offset-8'
-                                : 'text-slate-700 hover:text-blue-700'
-                        "
-                        :aria-current="
-                            activeSection === 'hero' ? 'location' : undefined
-                        "
-                        @click="scrollToTop"
-                    >
-                        Beranda
-                    </button>
-                    <Link
-                        href="/layanan"
-                        class="shrink-0 cursor-pointer text-sm font-medium whitespace-nowrap transition-colors"
-                        :class="
-                            activeSection === 'services'
-                                ? 'text-blue-700 underline underline-offset-8'
-                                : 'text-slate-700 hover:text-blue-700'
-                        "
-                        :aria-current="
-                            activeSection === 'services'
-                                ? 'location'
-                                : undefined
-                        "
-                    >
-                        Layanan
-                    </Link>
-                    <button
-                        type="button"
-                        class="shrink-0 cursor-pointer text-sm font-medium whitespace-nowrap transition-colors"
-                        :class="
-                            activeSection === 'catalog'
-                                ? 'text-blue-700 underline underline-offset-8'
-                                : 'text-slate-700 hover:text-blue-700'
-                        "
-                        :aria-current="
-                            activeSection === 'catalog' ? 'location' : undefined
-                        "
-                        @click="scrollToSection('catalog')"
-                    >
-                        Katalog
-                    </button>
-                    <Link
-                        href="/proyek"
-                        class="shrink-0 cursor-pointer text-sm font-medium whitespace-nowrap transition-colors"
-                        :class="
-                            activeSection === 'projects'
-                                ? 'text-blue-700 underline underline-offset-8'
-                                : 'text-slate-700 hover:text-blue-700'
-                        "
-                    >
-                        Proyek
-                    </Link>
-                    <button
-                        type="button"
-                        class="shrink-0 cursor-pointer text-sm font-medium whitespace-nowrap transition-colors"
-                        :class="
-                            activeSection === 'artikel'
-                                ? 'text-blue-700 underline underline-offset-8'
-                                : 'text-slate-700 hover:text-blue-700'
-                        "
-                        :aria-current="
-                            activeSection === 'artikel' ? 'location' : undefined
-                        "
-                        @click="scrollToSection('artikel')"
-                    >
-                        Artikel
-                    </button>
-                    <div class="relative">
-                        <button
-                            type="button"
-                            class="flex shrink-0 cursor-pointer items-center gap-1 text-sm font-medium whitespace-nowrap transition-colors"
-                            :class="
-                                isMoreSectionActive
-                                    ? 'text-blue-700 underline underline-offset-8'
-                                    : 'text-slate-700 hover:text-blue-700'
-                            "
-                            :aria-expanded="isLainnyaOpen"
-                            :aria-current="
-                                isMoreSectionActive ? 'location' : undefined
-                            "
-                            aria-haspopup="menu"
-                            @click="isLainnyaOpen = !isLainnyaOpen"
-                        >
-                            Lainnya
-                            <ChevronDown
-                                class="h-4 w-4 transition-transform duration-200"
-                                :class="isLainnyaOpen ? 'rotate-180' : ''"
-                                aria-hidden="true"
-                            />
-                        </button>
-                        <div
-                            v-if="isLainnyaOpen"
-                            role="menu"
-                            class="absolute top-10 right-0 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
-                        >
-                            <button
-                                type="button"
-                                role="menuitem"
-                                class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-700"
-                                @click="
-                                    scrollToSection('gallery');
-                                    isLainnyaOpen = false;
-                                "
-                            >
-                                Galeri Instalasi
-                            </button>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-700"
-                                @click="
-                                    scrollToSection('tentang-kami');
-                                    isLainnyaOpen = false;
-                                "
-                            >
-                                Tentang Kami
-                            </button>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-700"
-                                @click="
-                                    scrollToSection('testimonial');
-                                    isLainnyaOpen = false;
-                                "
-                            >
-                                Testimoni
-                            </button>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-700"
-                                @click="
-                                    scrollToSection('faq');
-                                    isLainnyaOpen = false;
-                                "
-                            >
-                                FAQ
-                            </button>
-                            <button
-                                type="button"
-                                role="menuitem"
-                                class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-700"
-                                @click="
-                                    scrollToSection('maps');
-                                    isLainnyaOpen = false;
-                                "
-                            >
-                                Lokasi Kami
-                            </button>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        class="shrink-0 cursor-pointer text-sm font-medium whitespace-nowrap transition-colors"
-                        :class="
-                            activeSection === 'contact'
-                                ? 'text-blue-700 underline underline-offset-8'
-                                : 'text-slate-700 hover:text-blue-700'
-                        "
-                        :aria-current="
-                            activeSection === 'contact' ? 'location' : undefined
-                        "
-                        @click="scrollToSection('contact')"
-                    >
-                        Kontak
-                    </button>
-                </nav>
-
-                <div class="shrink-0 lg:hidden">
-                    <button
-                        type="button"
-                        aria-label="Buka menu navigasi"
-                        :aria-expanded="mobileMenuOpen"
-                        aria-controls="landing-mobile-menu"
-                        class="cursor-pointer p-1"
-                        @click="mobileMenuOpen = !mobileMenuOpen"
-                    >
-                        <svg
-                            stroke="currentColor"
-                            fill="currentColor"
-                            stroke-width="0"
-                            viewBox="0 0 20 20"
-                            aria-hidden="true"
-                            class="h-7 w-7"
-                            height="1em"
-                            width="1em"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                                clip-rule="evenodd"
-                            ></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Mobile Menu Backdrop -->
-            <div
-                v-if="mobileMenuOpen"
-                class="fixed inset-0 z-[55] bg-black/40 lg:hidden"
-                aria-hidden="true"
-                @click="mobileMenuOpen = false"
-            ></div>
-
-            <!-- Mobile Menu -->
-            <div
-                id="landing-mobile-menu"
-                class="fixed top-0 right-0 z-[60] flex h-full w-[85%] max-w-xs flex-col border-l border-gray-200 bg-white/95 shadow-2xl backdrop-blur-xl transition-transform duration-300 lg:hidden"
-                :class="mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'"
-                :aria-hidden="!mobileMenuOpen"
-            >
-                <div
-                    class="flex shrink-0 items-center justify-between border-b p-5"
-                >
-                    <p class="text-lg font-semibold">Menu</p>
-                    <button
-                        type="button"
-                        aria-label="Tutup menu"
-                        class="p-1"
-                        @click="mobileMenuOpen = false"
-                    >
-                        <svg
-                            stroke="currentColor"
-                            fill="currentColor"
-                            stroke-width="0"
-                            viewBox="0 0 20 20"
-                            aria-hidden="true"
-                            class="h-7 w-7"
-                            height="1em"
-                            width="1em"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                clip-rule="evenodd"
-                            ></path>
-                        </svg>
-                    </button>
-                </div>
-                <nav
-                    aria-label="Menu seluler"
-                    class="flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-10"
-                >
-                    <div class="flex flex-col gap-1">
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'hero'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'hero' ? 'location' : undefined
-                            "
-                            @click="
-                                scrollToTop();
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Beranda
-                        </button>
-                        <Link
-                            href="/layanan"
-                            :aria-current="
-                                activeSection === 'services'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            :class="
-                                activeSection === 'services'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            >Layanan</Link
-                        >
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'catalog'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'catalog'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('catalog');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Katalog
-                        </button>
-                        <Link
-                            href="/proyek"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold text-gray-800 transition hover:bg-blue-50"
-                            >Proyek</Link
-                        >
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'artikel'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'artikel'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('artikel');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Artikel
-                        </button>
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'gallery'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'gallery'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('gallery');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Galeri
-                        </button>
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'tentang-kami'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'tentang-kami'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('tentang-kami');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Tentang Kami
-                        </button>
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'testimonial'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'testimonial'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('testimonial');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Testimoni
-                        </button>
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'faq'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'faq' ? 'location' : undefined
-                            "
-                            @click="
-                                scrollToSection('faq');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            FAQ
-                        </button>
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'maps'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'maps'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('maps');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Lokasi Kami
-                        </button>
-                    </div>
-                    <p
-                        class="mt-6 mb-1 px-3 text-xs font-semibold tracking-wide text-gray-400 uppercase"
-                    >
-                        Informasi
-                    </p>
-                    <div class="flex flex-col gap-1">
-                        <button
-                            type="button"
-                            class="block w-full rounded-lg px-3 py-3 text-left font-medium font-semibold transition hover:bg-blue-50"
-                            :class="
-                                activeSection === 'contact'
-                                    ? 'bg-blue-50 text-blue-700'
-                                    : 'text-gray-800'
-                            "
-                            :aria-current="
-                                activeSection === 'contact'
-                                    ? 'location'
-                                    : undefined
-                            "
-                            @click="
-                                scrollToSection('contact');
-                                mobileMenuOpen = false;
-                            "
-                        >
-                            Kontak
-                        </button>
-                    </div>
-                </nav>
-            </div>
-        </header>
-
         <!-- Hero Section -->
         <section
             id="top"
@@ -2808,6 +2318,7 @@
             </div>
         </div>
     </div>
+    </PublicSiteLayout>
 </template>
 
 <script setup lang="ts">
@@ -2834,6 +2345,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import ProductVariantOrderForm from '@/components/ProductVariantOrderForm.vue';
+import PublicSiteLayout from '@/components/PublicSiteLayout.vue';
 import { useCart } from '@/composables/useCart';
 import { useOverlayFocus } from '@/composables/useOverlayFocus';
 import { buildWhatsappUrl } from '@/composables/useWhatsApp';
@@ -2954,8 +2466,6 @@ const {
     clearCart,
 } = useCart();
 
-const mobileMenuOpen = ref(false);
-const isLainnyaOpen = ref(false);
 const selectedProduct = ref<Product | null>(null);
 const showProductDetail = ref(false);
 const canAddSelected = computed(() => {
@@ -3122,11 +2632,6 @@ function catalogAddToCart(product: Product): void {
 }
 const openFaqIdx = ref(-1);
 const activeSection = ref('hero');
-const isMoreSectionActive = computed(() =>
-    ['gallery', 'tentang-kami', 'testimonial', 'faq', 'maps'].includes(
-        activeSection.value,
-    ),
-);
 const showCart = ref(false);
 const showCheckoutForm = ref(false);
 const showGalleryLightbox = ref(false);
@@ -3380,10 +2885,6 @@ function scrollToSection(id: string): void {
     if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
     }
-}
-
-function scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function openCart(event: MouseEvent): void {
@@ -3759,14 +3260,7 @@ onMounted(() => {
         }
     };
 
-    const handleResize = () => {
-        if (window.innerWidth >= 1024) {
-            mobileMenuOpen.value = false;
-        }
-    };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize);
     window.addEventListener('keydown', handleKeyDown);
 
     const root = landingRootElement.value;
@@ -3787,7 +3281,6 @@ onMounted(() => {
 
     removeLandingListeners = () => {
         window.removeEventListener('scroll', handleScroll);
-        window.removeEventListener('resize', handleResize);
         window.removeEventListener('keydown', handleKeyDown);
     };
 });

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\PublicContentController;
@@ -30,6 +31,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('articles', ArticleController::class)->except(['show']);
         Route::resource('categories', CategoryController::class);
         Route::resource('products', ProductController::class);
+        Route::resource('services', ServiceController::class)->except(['show']);
         Route::resource('projects', ProjectController::class)->except(['show']);
         Route::resource('gallery', GalleryController::class);
         Route::resource('testimonials', TestimonialController::class);

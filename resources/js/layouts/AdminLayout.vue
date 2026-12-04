@@ -47,6 +47,15 @@
         </Link>
 
         <Link
+          href="/admin/services"
+          class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/services') }"
+        >
+          <Wrench :size="20" />
+          <span>Layanan</span>
+        </Link>
+
+        <Link
           href="/admin/projects"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
           :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/projects') }"
@@ -125,7 +134,7 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col">
+    <main class="min-w-0 flex flex-1 flex-col">
       <!-- Top Bar -->
       <div class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
         <div class="px-4 md:px-6 py-3 flex justify-between items-center">
@@ -190,6 +199,16 @@
           >
             <Package :size="18" />
             <span>Produk</span>
+          </Link>
+
+          <Link
+            href="/admin/services"
+            class="flex items-center gap-3 px-4 py-2 text-gray-700 hover:text-black hover:bg-gray-100 transition"
+            :class="{ 'bg-gray-100 text-black': isActive('/admin/services') }"
+            @click="mobileMenuOpen = false"
+          >
+            <Wrench :size="18" />
+            <span>Layanan</span>
           </Link>
 
           <Link
@@ -301,6 +320,7 @@ import {
   LayoutDashboard,
   Layers,
   Package,
+  Wrench,
   FileText,
   FolderKanban,
   Image,
