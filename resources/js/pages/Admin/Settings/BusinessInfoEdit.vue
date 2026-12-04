@@ -160,14 +160,28 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-900 mb-2">Kode Embed Map</label>
+            <label class="block text-sm font-medium text-gray-900 mb-2">URL atau Kode Embed Map</label>
             <textarea
               v-model="form.map_embed_code"
               rows="6"
+              :aria-invalid="Boolean(form.errors.map_embed_code)"
+              :aria-describedby="
+                form.errors.map_embed_code
+                  ? 'map-embed-help map-embed-error'
+                  : 'map-embed-help'
+              "
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-gray-900 font-mono text-sm"
-              placeholder='<iframe src="..." width="100%" height="400"></iframe>'
+              placeholder='<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>'
             />
-            <p class="text-gray-500 text-xs mt-1">Kode embed dari Google Maps atau layanan peta lainnya</p>
+            <p id="map-embed-help" class="text-gray-500 text-xs mt-1">URL embed HTTPS dari Google Maps atau OpenStreetMap. Atribut HTML lain tidak akan dirender.</p>
+            <p
+              v-if="form.errors.map_embed_code"
+              id="map-embed-error"
+              role="alert"
+              class="text-red-600 text-sm mt-1"
+            >
+              {{ form.errors.map_embed_code }}
+            </p>
           </div>
         </div>
       </div>
@@ -176,6 +190,7 @@
       <div class="flex gap-3 pt-6 border-t border-gray-200">
         <button
           type="submit"
+          :disabled="form.processing"
           class="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition font-medium"
         >
           Simpan Perubahan
@@ -192,8 +207,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 
 defineOptions({
@@ -223,7 +237,7 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const form = reactive({
+const form = useForm({
   business_name: props.businessInfo.business_name || '',
   owner_name: props.businessInfo.owner_name || '',
   email: props.businessInfo.email || '',
@@ -240,6 +254,6 @@ const form = reactive({
 });
 
 const submitForm = () => {
-  router.post('/admin/settings/business-info', form);
+  form.post('/admin/settings/business-info');
 };
 </script>

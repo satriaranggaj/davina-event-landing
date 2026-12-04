@@ -24,7 +24,12 @@
         />
         <p class="text-gray-500 text-xs mt-1">Format: JPG, PNG. Ukuran maksimal: 2MB</p>
         <div v-if="imagePreview || currentImage" class="mt-3 relative">
-          <img :src="imagePreview || currentImage" alt="Preview" class="h-32 w-32 object-cover rounded-lg" />
+          <img
+            :src="imagePreview || currentImage || referenceGalleryImage(gallery.title, gallery.category || '')"
+            :alt="`Pratinjau ${gallery.title}`"
+            class="h-32 w-32 object-cover rounded-lg"
+            @error="applyImageFallback($event, referenceGalleryImage(gallery.title, gallery.category || ''))"
+          />
           <button
             v-if="imagePreview"
             type="button"
@@ -81,9 +86,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import {
+  applyImageFallback,
+  referenceGalleryImage,
+} from '@/lib/referenceImages';
 
 defineOptions({
     layout: AdminLayout,
@@ -135,6 +144,7 @@ const handleImageChange = (event: Event) => {
     // Check file size (2MB)
     if (file.size > 2 * 1024 * 1024) {
       formErrors.value.image = 'Ukuran file tidak boleh lebih dari 2MB';
+
       return;
     }
 

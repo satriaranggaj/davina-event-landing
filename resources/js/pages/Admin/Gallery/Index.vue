@@ -28,9 +28,16 @@
             class="border-b border-gray-200 hover:bg-gray-50 transition"
           >
             <td class="px-6 py-4 text-sm text-gray-900">
-              <img v-if="gallery.image" :src="gallery.image" :alt="gallery.title" class="h-12 w-12 object-cover rounded" />
-              <div v-else class="h-12 w-12 bg-gray-200 rounded flex items-center justify-center text-gray-400 text-xs">
-                No Image
+              <div class="relative h-12 w-12">
+                <div class="flex h-full w-full items-center justify-center rounded bg-gray-200 text-xs text-gray-400">
+                  No Image
+                </div>
+                <img
+                  :src="gallery.image || referenceGalleryImage(gallery.title, gallery.category || '')"
+                  :alt="gallery.title"
+                  class="absolute inset-0 h-full w-full rounded object-cover"
+                  @error="applyImageFallback($event, referenceGalleryImage(gallery.title, gallery.category || ''))"
+                />
               </div>
             </td>
             <td class="px-6 py-4 text-sm text-gray-900">{{ gallery.title }}</td>
@@ -69,6 +76,10 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import {
+  applyImageFallback,
+  referenceGalleryImage,
+} from '@/lib/referenceImages';
 
 defineOptions({
     layout: AdminLayout,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\BusinessInfo;
 use App\Models\Category;
 use App\Models\Faq;
@@ -9,6 +10,7 @@ use App\Models\Gallery;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\Testimonial;
+use App\Support\MapEmbedUrl;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,6 +46,14 @@ class LandingPageController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        $articles = Article::where('active', true)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->orderByDesc('published_at')
+            ->orderBy('sort_order')
+            ->take(3)
+            ->get();
+
         // Get business info from database or use defaults
         $businessInfo = BusinessInfo::first() ?? new BusinessInfo;
 
@@ -54,8 +64,9 @@ class LandingPageController extends Controller
             'galleries' => $galleries,
             'testimonials' => $testimonials,
             'faqs' => $faqs,
+            'articles' => $articles,
             'businessName' => $businessInfo->business_name ?? 'Davina Event',
-            'service' => $businessInfo->service ?? 'Sewa Blower, AC, Lighting, Catering Gear',
+            'businessService' => $businessInfo->service ?? 'Sewa Blower, AC, Lighting, Catering Gear',
             'whatsappNumber' => $businessInfo->whatsapp_number ?? '6281234567890',
             'ownerName' => $businessInfo->owner_name ?? 'Davina Event',
             'ownerBankAccount' => $businessInfo->owner_bank_account ?? '1234567890',
@@ -66,7 +77,7 @@ class LandingPageController extends Controller
             'tiktok' => $businessInfo->tiktok,
             'facebook' => $businessInfo->facebook,
             'locationLink' => $businessInfo->location_link,
-            'mapEmbedCode' => $businessInfo->map_embed_code,
+            'mapEmbedUrl' => MapEmbedUrl::resolve($businessInfo?->map_embed_code),
         ]);
     }
 }

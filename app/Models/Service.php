@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Service extends Model
 {
+    protected $appends = ['slug'];
+
     protected $fillable = [
         'title',
         'description',
@@ -17,4 +20,9 @@ class Service extends Model
     protected $casts = [
         'active' => 'boolean',
     ];
+
+    public function getSlugAttribute(): string
+    {
+        return Str::slug($this->title);
+    }
 }

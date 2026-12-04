@@ -18,7 +18,7 @@
         <Link
           href="/dashboard"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
-          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('dashboard') }"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/dashboard') }"
         >
           <LayoutDashboard :size="20" />
           <span>Dashboard</span>
@@ -31,7 +31,7 @@
         <Link
           href="/admin/categories"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
-          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('admin.categories') }"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/categories') }"
         >
           <Layers :size="20" />
           <span>Kategori</span>
@@ -40,16 +40,34 @@
         <Link
           href="/admin/products"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
-          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('admin.products') }"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/products') }"
         >
           <Package :size="20" />
           <span>Produk</span>
         </Link>
 
         <Link
+          href="/admin/projects"
+          class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/projects') }"
+        >
+          <FolderKanban :size="20" />
+          <span>Proyek</span>
+        </Link>
+
+        <Link
+          href="/admin/articles"
+          class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/articles') }"
+        >
+          <FileText :size="20" />
+          <span>Artikel</span>
+        </Link>
+
+        <Link
           href="/admin/gallery"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
-          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('admin.gallery') }"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/gallery') }"
         >
           <Image :size="20" />
           <span>Galeri</span>
@@ -58,7 +76,7 @@
         <Link
           href="/admin/testimonials"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
-          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('admin.testimonials') }"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/testimonials') }"
         >
           <MessageSquare :size="20" />
           <span>Testimoni</span>
@@ -67,7 +85,7 @@
         <Link
           href="/admin/faqs"
           class="flex items-center gap-3 px-6 py-3 text-gray-700 hover:text-black hover:bg-gray-100 transition"
-          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('admin.faqs') }"
+          :class="{ 'bg-gray-100 text-black border-l-4 border-black': isActive('/admin/faqs') }"
         >
           <HelpCircle :size="20" />
           <span>FAQ</span>
@@ -175,6 +193,26 @@
           </Link>
 
           <Link
+            href="/admin/projects"
+            class="flex items-center gap-3 px-4 py-2 text-gray-700 hover:text-black hover:bg-gray-100 transition"
+            :class="{ 'bg-gray-100 text-black': isActive('/admin/projects') }"
+            @click="mobileMenuOpen = false"
+          >
+            <FolderKanban :size="18" />
+            <span>Proyek</span>
+          </Link>
+
+          <Link
+            href="/admin/articles"
+            class="flex items-center gap-3 px-4 py-2 text-gray-700 hover:text-black hover:bg-gray-100 transition"
+            :class="{ 'bg-gray-100 text-black': isActive('/admin/articles') }"
+            @click="mobileMenuOpen = false"
+          >
+            <FileText :size="18" />
+            <span>Artikel</span>
+          </Link>
+
+          <Link
             href="/admin/gallery"
             class="flex items-center gap-3 px-4 py-2 text-gray-700 hover:text-black hover:bg-gray-100 transition"
             @click="mobileMenuOpen = false"
@@ -257,13 +295,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import {
   LayoutDashboard,
   Layers,
   Package,
+  FileText,
+  FolderKanban,
   Image,
   MessageSquare,
   HelpCircle,
@@ -275,6 +314,7 @@ import {
   LogOut,
   Settings,
 } from 'lucide-vue-next';
+import { ref, computed } from 'vue';
 
 const page = usePage();
 const mobileMenuOpen = ref(false);
@@ -285,14 +325,18 @@ interface Props {
   businessName?: string;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  pageTitle: 'Admin Dashboard',
-  businessName: 'Davina Event',
-});
+const {
+  pageTitle = 'Admin Dashboard',
+  businessName = 'Davina Event',
+} = defineProps<Props>();
 
-const currentRoute = computed(() => page.url);
+function isActive(path: string): boolean {
+  const currentPath = page.url.split('?')[0].replace(/\/+$/, '') || '/';
+  const normalizedPath = path.replace(/\/+$/, '') || '/';
 
-function isActive(routeName: string): boolean {
-  return page.component.startsWith(routeName.split('.')[0]);
+  return (
+    currentPath === normalizedPath ||
+    currentPath.startsWith(`${normalizedPath}/`)
+  );
 }
 </script>

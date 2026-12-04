@@ -14,7 +14,7 @@ class GallerySeeder extends Seeder
     {
         Gallery::create([
             'title' => 'Pernikahan Adat Jawa',
-            'image' => '/api/placeholder/400/300',
+            'image' => '/images/event-hero.jpg',
             'description' => 'Dekorasi tenda dan panggung untuk pernikahan adat Jawa',
             'category' => 'Pernikahan',
             'sort_order' => 1,
@@ -23,7 +23,7 @@ class GallerySeeder extends Seeder
 
         Gallery::create([
             'title' => 'Gathering Perusahaan',
-            'image' => '/api/placeholder/400/300',
+            'image' => '/images/reference/sound-lighting.jpg',
             'description' => 'Setup sound system dan lighting untuk gathering karyawan',
             'category' => 'Gathering',
             'sort_order' => 2,
@@ -32,7 +32,7 @@ class GallerySeeder extends Seeder
 
         Gallery::create([
             'title' => 'Acara Pernikahan Modern',
-            'image' => '/api/placeholder/400/300',
+            'image' => '/images/event-hero.jpg',
             'description' => 'Tenda transparan dengan dekorasi modern',
             'category' => 'Pernikahan',
             'sort_order' => 3,
@@ -41,7 +41,7 @@ class GallerySeeder extends Seeder
 
         Gallery::create([
             'title' => 'Festival Musik',
-            'image' => '/api/placeholder/400/300',
+            'image' => '/images/reference/sound-lighting.jpg',
             'description' => 'Panggung dan sound system profesional untuk festival musik',
             'category' => 'Festival',
             'sort_order' => 4,
@@ -50,7 +50,7 @@ class GallerySeeder extends Seeder
 
         Gallery::create([
             'title' => 'Acara Ulang Tahun',
-            'image' => '/api/placeholder/400/300',
+            'image' => '/images/reference/futura-chairs.jpg',
             'description' => 'Dekorasi dan kursi meja untuk acara ulang tahun anak',
             'category' => 'Ulang Tahun',
             'sort_order' => 5,
@@ -59,7 +59,7 @@ class GallerySeeder extends Seeder
 
         Gallery::create([
             'title' => 'Hajatan Keluarga',
-            'image' => '/api/placeholder/400/300',
+            'image' => '/images/reference/catering-vip.jpg',
             'description' => 'Setup lengkap tenda, kursi, meja, dan perlengkapan makan',
             'category' => 'Hajatan',
             'sort_order' => 6,

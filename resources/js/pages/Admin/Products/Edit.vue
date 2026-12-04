@@ -208,6 +208,13 @@ interface Props {
   categories: Category[];
 }
 
+interface SlugCheckResponse {
+  slug?: string;
+  exists?: boolean;
+  message?: string;
+  errors?: { name?: string[] };
+}
+
 const props = defineProps<Props>();
 
 const currentImage = ref(props.product.image || '');
@@ -229,14 +236,7 @@ const form = useForm<ProductForm>({
 
 // Generate slug from name with duplicate checking (excluding current product)
 const generateSlug = async (name: string) => {
-  let slug = name
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-
-  const res = await fetch('/api/check-slug', {
+  const response = await fetch('/api/check-slug', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -245,7 +245,21 @@ const generateSlug = async (name: string) => {
     body: JSON.stringify({ name, exclude_id: props.product.id }),
   });
 
-  const data = await res.json();
+  const data = (await response.json()) as SlugCheckResponse;
+
+  if (!response.ok) {
+    throw new Error(
+      data.errors?.name?.[0] ??
+        data.message ??
+        'Slug produk tidak dapat diperiksa.',
+    );
+  }
+
+  if (typeof data.slug !== 'string' || typeof data.exists !== 'boolean') {
+    throw new Error('Respons pemeriksaan slug tidak valid.');
+  }
+
+  let slug = data.slug;
 
   if (data.exists) {
     const uniqueCode = Math.random().toString(36).substring(2, 6);
@@ -258,7 +272,17 @@ const generateSlug = async (name: string) => {
 // Update slug when name changes
 const updateSlug = async () => {
   if (form.name.length > 0) {
-    form.slug = await generateSlug(form.name);
+    try {
+      form.slug = await generateSlug(form.name);
+      form.clearErrors('name');
+    } catch (error) {
+      form.setError(
+        'name',
+        error instanceof Error
+          ? error.message
+          : 'Slug produk tidak dapat diperiksa.',
+      );
+    }
   }
 };
 
